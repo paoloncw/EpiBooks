@@ -26,3 +26,12 @@ main {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+.copertina {
+  cursor: pointer;
+  border: 3px solid transparent;
+}
+
+.copertina.selezionato {
+  border-color: #dc3545;
+}
