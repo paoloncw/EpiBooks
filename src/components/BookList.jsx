@@ -80,11 +80,7 @@ class BookList extends Component {
             </Row>
           </Col>
           <Col md={4}>
-            {this.state.selezionato ? (
-              <CommentArea asin={this.state.selezionato} />
-            ) : (
-              <p className="text-secondary">Seleziona un libro per vedere e scrivere le recensioni.</p>
-            )}
+            <CommentArea asin={this.state.selezionato} />
           </Col>
         </Row>
 

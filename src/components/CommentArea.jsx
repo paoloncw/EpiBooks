@@ -22,6 +22,10 @@ class CommentArea extends Component {
   }
 
   fetchComments = async () => {
+    if (!this.props.asin) {
+      this.setState({ comments: [], loading: false, error: '' })
+      return
+    }
     this.setState({ loading: true, error: '' })
     try {
       const response = await fetch(COMMENTS_URL + this.props.asin, { headers: authHeaders() })
@@ -58,8 +62,14 @@ class CommentArea extends Component {
         <h5>Recensioni</h5>
         {loading && <Spinner animation="border" size="sm" />}
         {error && <Alert variant="danger">{error}</Alert>}
-        <CommentList comments={comments} onDelete={this.deleteComment} />
-        <AddComment asin={this.props.asin} onAdded={this.fetchComments} />
+        {this.props.asin ? (
+          <>
+            <CommentList comments={comments} onDelete={this.deleteComment} />
+            <AddComment asin={this.props.asin} onAdded={this.fetchComments} />
+          </>
+        ) : (
+          <p className="text-secondary">Seleziona un libro per vedere e scrivere le recensioni.</p>
+        )}
       </div>
     )
   }
