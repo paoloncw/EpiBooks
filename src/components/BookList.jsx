@@ -1,95 +1,83 @@
-import { Component } from 'react'
+import { useState } from 'react'
 import { Button, Col, Container, Row } from 'react-bootstrap'
-import libri from '../data/fantasy.json'
+import elencoLibri from '../data/fantasy.json'
 import SearchBar from './SearchBar.jsx'
 import SingleBook from './SingleBook.jsx'
 import CommentArea from './CommentArea.jsx'
 
-class BookList extends Component {
-  state = {
-    libri: libri,
-    filtri: { ricerca: '', prezzoMax: '' },
-    selezionato: null
+const BookList = () => {
+  const [libri, setLibri] = useState(elencoLibri)
+  const [filtri, setFiltri] = useState({ ricerca: '', prezzoMax: '' })
+  const [selezionato, setSelezionato] = useState(null)
+
+  const selezionaLibro = (asin) => {
+    setSelezionato(asin)
   }
 
-  selezionaLibro = (asin) => {
-    this.setState({ selezionato: asin })
-  }
-
-  handleChange = (e) => {
+  const handleChange = (e) => {
     const { name, value } = e.target
-    this.setState(prev => ({
-      filtri: { ...prev.filtri, [name]: value }
-    }))
+    setFiltri(prev => ({ ...prev, [name]: value }))
   }
 
-  resetFiltri = () => {
-    this.setState({ filtri: { ricerca: '', prezzoMax: '' } })
+  const resetFiltri = () => {
+    setFiltri({ ricerca: '', prezzoMax: '' })
   }
 
-  ordinaPerTitolo = () => {
-    this.setState(prev => ({
-      libri: [...prev.libri].sort((a, b) => a.title.localeCompare(b.title))
-    }))
+  const ordinaPerTitolo = () => {
+    setLibri(prev => [...prev].sort((a, b) => a.title.localeCompare(b.title)))
   }
 
-  ordinaPrezzoCrescente = () => {
-    this.setState(prev => ({
-      libri: [...prev.libri].sort((a, b) => a.price - b.price)
-    }))
+  const ordinaPrezzoCrescente = () => {
+    setLibri(prev => [...prev].sort((a, b) => a.price - b.price))
   }
 
-  ordinaPrezzoDecrescente = () => {
-    this.setState(prev => ({
-      libri: [...prev.libri].sort((a, b) => b.price - a.price)
-    }))
+  const ordinaPrezzoDecrescente = () => {
+    setLibri(prev => [...prev].sort((a, b) => b.price - a.price))
   }
 
-  render() {
-    const { ricerca, prezzoMax } = this.state.filtri
+  const { ricerca, prezzoMax } = filtri
 
-    const libriFiltrati = this.state.libri.filter(libro =>
-      libro.title.toLowerCase().includes(ricerca.toLowerCase()) &&
-      (prezzoMax === '' || libro.price <= Number(prezzoMax))
-    )
+  const libriFiltrati = libri.filter(libro =>
+    libro.title.toLowerCase().includes(ricerca.toLowerCase()) &&
+    (prezzoMax === '' || libro.price <= Number(prezzoMax))
+  )
 
-    return (
-      <Container>
-        <SearchBar ricerca={ricerca} prezzoMax={prezzoMax} onChange={this.handleChange} />
+  return (
+    <Container>
+      <SearchBar ricerca={ricerca} prezzoMax={prezzoMax} onChange={handleChange} />
 
-        <div className="d-flex flex-wrap gap-2 justify-content-center mb-3">
-          <Button variant="outline-dark" onClick={this.ordinaPerTitolo}>Titolo</Button>
-          <Button variant="outline-dark" onClick={this.ordinaPrezzoCrescente}>Prezzo crescente</Button>
-          <Button variant="outline-dark" onClick={this.ordinaPrezzoDecrescente}>Prezzo decrescente</Button>
-          <Button variant="outline-secondary" onClick={this.resetFiltri}>Azzera filtri</Button>
-        </div>
+      <div className="d-flex flex-wrap gap-2 justify-content-center mb-3">
+        <Button variant="outline-dark" onClick={ordinaPerTitolo}>Titolo</Button>
+        <Button variant="outline-dark" onClick={ordinaPrezzoCrescente}>Prezzo crescente</Button>
+        <Button variant="outline-dark" onClick={ordinaPrezzoDecrescente}>Prezzo decrescente</Button>
+        <Button variant="outline-secondary" onClick={resetFiltri}>Azzera filtri</Button>
+      </div>
 
-        <p className="text-center text-secondary">{libriFiltrati.length} libri trovati</p>
+      <p className="text-center text-secondary">{libriFiltrati.length} libri trovati</p>
 
-        <Row>
-          <Col md={8}>
-            <Row>
-              {libriFiltrati.map(libro => (
-                <SingleBook
-                  key={libro.asin}
-                  libro={libro}
-                  selected={this.state.selezionato === libro.asin}
-                  onSelect={this.selezionaLibro}
-                />
-              ))}
-            </Row>
-          </Col>
-          <Col md={4}>
-            <CommentArea asin={this.state.selezionato} />
-          </Col>
-        </Row>
+      <Row>
+        <Col md={8}>
+          <Row>
+            {libriFiltrati.map(libro => (
+              <SingleBook
+                key={libro.asin}
+                libro={libro}
+                selected={selezionato === libro.asin}
+                onSelect={selezionaLibro}
+              />
+            ))}
+          </Row>
+        </Col>
+        <Col md={4}>
+          <CommentArea asin={selezionato} />
+        </Col>
+      </Row>
 
-        {libriFiltrati.length === 0 && (
-          <p className="text-center my-5">Nessun libro corrisponde alla ricerca.</p>
-        )}
-      </Container>
-    )
-  }
+      {libriFiltrati.length === 0 && (
+        <p className="text-center my-5">Nessun libro corrisponde alla ricerca.</p>
+      )}
+    </Container>
+  )
 }
 
 export default BookList
